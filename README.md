@@ -10,6 +10,17 @@ python shell.py
 python shell.py --debug       # also prints full tracebacks on errors
 ```
 
+## Tests
+
+```
+pip install pytest
+python -m pytest tests
+```
+
+12 tests cover the parser: pipes (including `|` inside quotes), `<` and `>` redirects with and without spaces, Windows paths, quoted arguments, and empty or broken input. They run automatically on every push.
+
+![tests](https://github.com/LahavPelts/PyShell/actions/workflows/tests.yml/badge.svg)
+
 ## How it works (short version)
 
 1. `parser.py` splits the line: `ping x | countLines.py > res.txt`
