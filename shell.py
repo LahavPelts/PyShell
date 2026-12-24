@@ -7,7 +7,7 @@ Run with:   python shell.py          (add --debug to see full error tracebacks)
 
 Files:
   shell.py             - the Shell class: prompt loop, finding commands, running them
-  parser.py            - splits a line into commands, | pipes, < and > redirects
+  parser.py            - splits a line into commands, | pipes, and < > >> redirects
   commands/base.py     - Command, InternalCommand        (parent classes)
   commands/internal.py - exit, help, set, cd, dir, type, echo, md, time
   commands/external.py - ScriptCommand, CmdCommand, ExecutableCommand
@@ -97,7 +97,7 @@ class Shell:
     # ------------------------------------------------------------------
     def run_line(self, line):
         parts = parse_command_line(line)
-        # parts = [{'tokens': ['ping', 'x'], 'stdin': None, 'stdout': None}, ...]
+        # parts = [{'tokens': ['ping', 'x'], 'stdin': None, 'stdout': None, 'append': False}, ...]
 
         # 1. Find the command object of every part BEFORE starting anything.
         #    If one is missing we stop now (nothing is left half-running).
@@ -126,8 +126,9 @@ class Shell:
                     open_files.append(stdin)
 
                 # Where does this command WRITE to?
-                if part["stdout"]:                  # a  > file
-                    stdout = open(part["stdout"], "w")
+                if part["stdout"]:                  # a  > file  or  >> file
+                    mode = "a" if part["append"] else "w"
+                    stdout = open(part["stdout"], mode, encoding="utf-8")   # what 'type' reads
                     open_files.append(stdout)
                 elif is_last:
                     stdout = None                   # the screen
@@ -155,6 +156,11 @@ class Shell:
             for proc in processes:
                 proc.kill()
             print("\n[Stopped]")
+        except Exception:
+            # A later part failed (for example a missing < file): don't leave the others running
+            for proc in processes:
+                proc.kill()
+            raise
         finally:
             for f in open_files:
                 f.close()

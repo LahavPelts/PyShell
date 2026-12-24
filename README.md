@@ -17,7 +17,7 @@ pip install pytest
 python -m pytest tests
 ```
 
-12 tests cover the parser: pipes (including `|` inside quotes), `<` and `>` redirects with and without spaces, Windows paths, quoted arguments, and empty or broken input. They run automatically on every push.
+The tests cover the parser (pipes, `<`, `>` and `>>` redirects, quotes, Windows paths, broken input) and run whole lines through the real shell. They run automatically on every push.
 
 ![tests](https://github.com/LahavPelts/PyShell/actions/workflows/tests.yml/badge.svg)
 
@@ -71,7 +71,7 @@ Command
 | `printToScreen.py` | prints 10 lines (pipe demo) |
 | `countLines.py` | counts lines from stdin |
 
-## Commands to screenshot for the submission
+## Examples to try
 
 ```
 help
@@ -80,6 +80,7 @@ DiR *.txt
 dir /s *.py
 dir /b
 dir *.txt > c:\temp\dir_result.txt
+echo one more line >> c:\temp\dir_result.txt
 dir c:\windows\*.log /s > c:\temp\dir_result.txt
 set
 set MY_PATH
